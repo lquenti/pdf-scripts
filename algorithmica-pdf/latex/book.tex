@@ -13,6 +13,8 @@
 \usepackage{booktabs,longtable,array,calc}
 \usepackage{enumitem}
 \usepackage{needspace}
+\usepackage{graphicx}
+\usepackage[export]{adjustbox}
 \usepackage{amssymb}
 \usepackage[titles]{tocloft}
 \usepackage{fancyhdr}
@@ -31,13 +33,11 @@
 \clubpenalty=10000
 \widowpenalty=10000
 \setcounter{secnumdepth}{1}
-\setcounter{tocdepth}{0}
-\renewcommand{\cftchapfont}{\normalfont}
-\renewcommand{\cftchappagefont}{\normalfont}
-\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
-\setlength{\cftbeforechapskip}{0pt}
-\setlength{\cftbeforepartskip}{7pt}
-\setlength{\cftchapnumwidth}{2em}
+\setcounter{tocdepth}{1}
+\setlength{\cftbeforechapskip}{7pt}
+\makeatletter\let\tocchapter\l@chapter
+\renewcommand{\l@chapter}{\Needspace{4\baselineskip}\tocchapter}\makeatother
+\setlength{\cftsecnumwidth}{2.6em}
 \renewcommand{\arraystretch}{1.15}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 
@@ -51,17 +51,13 @@
 \renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{\thechapter.\ #1}}
 \renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
 
-% Less white space above chapter titles, and a description on part pages
+% Less white space above chapter titles
 \makeatletter
 \patchcmd{\@makechapterhead}{\vspace*{50\p@}}{\vspace*{10\p@}}{}{\GenericError{}{chapter patch failed}{}{}}
 \patchcmd{\@makechapterhead}{\vskip 40\p@}{\vskip 24\p@}{}{\GenericError{}{chapter patch failed}{}{}}
 \@beginparpenalty=10000 % keep "as follows:" together with the list or code after it
 \patchcmd{\@makeschapterhead}{\vspace*{50\p@}}{\vspace*{10\p@}}{}{\GenericError{}{contents patch failed}{}{}}
 \patchcmd{\@makeschapterhead}{\vskip 40\p@}{\vskip 16\p@}{}{\GenericError{}{contents patch failed}{}{}}
-\newcommand{\partdescription}{}
-\patchcmd{\@endpart}{\vfil}{\par\vspace{2em}{\centering\parbox{0.7\textwidth}{\centering\large\itshape\partdescription}\par}\vfil}{}{\GenericError{}{part patch failed}{}{}}
-% The next paragraph starts without an indent, as after a heading
-\newcommand{\noindentnext}{\@afterindentfalse\@afterheading}
 \makeatother
 
 % Code: thin rules above and below, long lines wrap
@@ -70,16 +66,37 @@ $highlighting-macros$
 \fvset{breaklines,breakanywhere,fontsize=\small,breaksymbolleft={\tiny\ensuremath{\hookrightarrow}}}
 \RecustomVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},frame=lines,framesep=2mm}
 \renewenvironment{Shaded}{\par}{}
+% This overlap is only for background colours, and allows page breaks before a last line
+\makeatletter\def\FV@bgcoloroverlap{}\makeatother
 \DefineVerbatimEnvironment{plaincode}{Verbatim}{frame=lines,framesep=2mm}
 
 % Links in print: page numbers for internal links
 \newcommand{\xref}[2]{\hyperref[#1]{#2}{\normalfont\ (p.~\pageref{#1})}}
 
-\newenvironment{chapterdescription}{\par\begingroup\itshape\noindentnext}{\par\endgroup\medskip}
-\newenvironment{tldr}{\begin{quote}\noindent\textbf{In short}\par\nopagebreak\setlist[itemize]{leftmargin=1.2em,topsep=3pt}}{\end{quote}\medskip}
-\newenvironment{checklist}{\setlist[itemize]{label=$$\square$$}}{}
-\newcommand{\faqquestion}[1]{\par\needspace{4\baselineskip}\medskip\noindent\textbf{#1}\par\noindentnext}
-\newcommand{\howtotitle}[1]{\par\needspace{6\baselineskip}\medskip\noindent\textbf{#1}\par\noindentnext}
+\AtBeginDocument{\Umathcode`ε="0 "1 "22\relax} % \varepsilon, typed as a character in formulas
+% The source's formulas are written for KaTeX, whose cases take more than two columns.
+\renewenvironment{cases}
+  {\left\{\renewcommand{\arraystretch}{1.2}\array{@{}l@{\quad}l@{\,}l@{\,}l@{}}}
+  {\endarray\right.}
+
+% Figures stay where the text mentions them. Image and caption are never split.
+% Large vector figures are several charts in one, so they may take more height.
+\newsavebox{\figurebox}
+\newcommand{\loadfigure}[2][0.3]{%
+  \sbox{\figurebox}{\includegraphics[max width=0.85\textwidth,max height=#1\textheight]{#2}}}
+\newcommand{\loadvectorfigure}[1]{%
+  \sbox{\figurebox}{\includegraphics{#1}}%
+  \ifdim\ht\figurebox>420pt \loadfigure[0.42]{#1}\else\loadfigure{#1}\fi}
+\newcommand{\bookfigure}[1]{%
+  \par\addvspace{10pt}%
+  \noindent\begin{minipage}{\textwidth}\centering
+    \usebox{\figurebox}%
+    \if\relax\detokenize{#1}\relax\else\par\vspace{5pt}\parbox{0.85\textwidth}{\centering\small\itshape #1}\fi
+  \end{minipage}\par\addvspace{12pt}}
+
+% Preformatted text with bold or underlined parts, and centred diagrams
+\newenvironment{rawpre}{\begin{center}\small\ttfamily\setlength{\parindent}{0pt}}{\end{center}}
+\DefineVerbatimEnvironment{centercode}{BVerbatim}{fontsize=\small}
 
 \begin{document}
 \frontmatter
@@ -88,16 +105,16 @@ $highlighting-macros$
 \vspace*{0.25\textheight}
 {\Huge\bfseries $title$\par}
 \vspace{1.5em}
-{\Large\itshape\parbox{0.75\textwidth}{\centering $subtitle$}\par}
+$if(source-author)${\Large $source-author$\par}$endif$
 \vfill
-$if(source-author)${\large $source-author$\par}$endif$
 \end{titlepage}
 \thispagestyle{empty}
 \vspace*{\fill}
 {\small\setlength{\parindent}{0pt}\setlength{\parskip}{0.6em}
 $if(source-url)$Source: \url{$source-url$}$if(source-revision)$, revision \texttt{$source-revision$}$endif$\par$endif$
-$if(license)$The text is licensed under $license$$if(license-url)$: \url{$license-url$}$endif$\par$endif$
-This PDF was generated automatically from the source. The layout was changed for print; interactive elements were replaced or left out.\par}
+$if(copyright)$$copyright$\par$endif$
+$if(usage-note)$$usage-note$\par$endif$
+This PDF was generated automatically from the source. The layout was changed for print. Very long web addresses are shortened in the footnotes.\par}
 \clearpage
 \tableofcontents
 \mainmatter
