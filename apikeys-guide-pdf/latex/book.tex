@@ -1,0 +1,105 @@
+\documentclass[11pt,a4paper,twoside,openany]{book}
+
+\usepackage[inner=24mm,outer=19mm,top=23mm,bottom=23mm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\directlua{luaotfload.add_fallback("monofallback", {"DejaVu Sans Mono:mode=node;"})}
+\directlua{luaotfload.add_fallback("textfallback", {"DejaVu Sans:mode=node;"})}
+\setmainfont{Latin Modern Roman}[RawFeature={fallback=textfallback}]
+\setmonofont{Latin Modern Mono}[RawFeature={fallback=monofallback},BoldFont={lmmonolt10-bold.otf},BoldItalicFont={lmmonolt10-boldoblique.otf}]
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{booktabs,longtable,array,calc}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{amssymb}
+\usepackage[titles]{tocloft}
+\usepackage{fancyhdr}
+\usepackage{emptypage}
+\usepackage{fvextra}
+\usepackage{xurl}
+\usepackage[hidelinks,bookmarksdepth=2]{hyperref}
+\usepackage{bookmark}
+\usepackage{footnotehyper}
+\makesavenoteenv{longtable}
+
+\hypersetup{pdftitle={$title$}}
+\urlstyle{tt}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\setcounter{secnumdepth}{1}
+\setcounter{tocdepth}{0}
+\renewcommand{\cftchapfont}{\normalfont}
+\renewcommand{\cftchappagefont}{\normalfont}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforechapskip}{0pt}
+\setlength{\cftbeforepartskip}{7pt}
+\setlength{\cftchapnumwidth}{2em}
+\renewcommand{\arraystretch}{1.15}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% Running headers: chapter on the left page, section on the right page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\fancyhead[RE]{\itshape\nouppercase{\leftmark}}
+\fancyhead[LO]{\itshape\nouppercase{\rightmark}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{\thechapter.\ #1}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
+
+% Less white space above chapter titles, and a description on part pages
+\makeatletter
+\patchcmd{\@makechapterhead}{\vspace*{50\p@}}{\vspace*{10\p@}}{}{\GenericError{}{chapter patch failed}{}{}}
+\patchcmd{\@makechapterhead}{\vskip 40\p@}{\vskip 24\p@}{}{\GenericError{}{chapter patch failed}{}{}}
+\@beginparpenalty=10000 % keep "as follows:" together with the list or code after it
+\patchcmd{\@makeschapterhead}{\vspace*{50\p@}}{\vspace*{10\p@}}{}{\GenericError{}{contents patch failed}{}{}}
+\patchcmd{\@makeschapterhead}{\vskip 40\p@}{\vskip 16\p@}{}{\GenericError{}{contents patch failed}{}{}}
+\newcommand{\partdescription}{}
+\patchcmd{\@endpart}{\vfil}{\par\vspace{2em}{\centering\parbox{0.7\textwidth}{\centering\large\itshape\partdescription}\par}\vfil}{}{\GenericError{}{part patch failed}{}{}}
+% The next paragraph starts without an indent, as after a heading
+\newcommand{\noindentnext}{\@afterindentfalse\@afterheading}
+\makeatother
+
+% Code: thin rules above and below, long lines wrap
+$highlighting-macros$
+\renewcommand{\DataTypeTok}[1]{#1}
+\fvset{breaklines,breakanywhere,fontsize=\small,breaksymbolleft={\tiny\ensuremath{\hookrightarrow}}}
+\RecustomVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},frame=lines,framesep=2mm}
+\renewenvironment{Shaded}{\par}{}
+\DefineVerbatimEnvironment{plaincode}{Verbatim}{frame=lines,framesep=2mm}
+
+% Links in print: page numbers for internal links
+\newcommand{\xref}[2]{\hyperref[#1]{#2}{\normalfont\ (p.~\pageref{#1})}}
+
+\newenvironment{chapterdescription}{\par\begingroup\itshape\noindentnext}{\par\endgroup\medskip}
+\newenvironment{tldr}{\begin{quote}\noindent\textbf{In short}\par\nopagebreak\setlist[itemize]{leftmargin=1.2em,topsep=3pt}}{\end{quote}\medskip}
+\newenvironment{checklist}{\setlist[itemize]{label=$$\square$$}}{}
+\newcommand{\faqquestion}[1]{\par\needspace{4\baselineskip}\medskip\noindent\textbf{#1}\par\noindentnext}
+\newcommand{\howtotitle}[1]{\par\needspace{6\baselineskip}\medskip\noindent\textbf{#1}\par\noindentnext}
+
+\begin{document}
+\frontmatter
+\begin{titlepage}
+\centering
+\vspace*{0.25\textheight}
+{\Huge\bfseries $title$\par}
+\vspace{1.5em}
+{\Large\itshape\parbox{0.75\textwidth}{\centering $subtitle$}\par}
+\vfill
+$if(source-author)${\large $source-author$\par}$endif$
+\end{titlepage}
+\thispagestyle{empty}
+\vspace*{\fill}
+{\small\setlength{\parindent}{0pt}\setlength{\parskip}{0.6em}
+$if(source-url)$Source: \url{$source-url$}$if(source-revision)$, revision \texttt{$source-revision$}$endif$\par$endif$
+$if(license)$The text is licensed under $license$$if(license-url)$: \url{$license-url$}$endif$\par$endif$
+This PDF was generated automatically from the source. The layout was changed for print; interactive elements were replaced or left out.\par}
+\clearpage
+\tableofcontents
+\mainmatter
+$body$
+\end{document}
