@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "html": "node src/book.ts",
+    "build": "node src/build.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
