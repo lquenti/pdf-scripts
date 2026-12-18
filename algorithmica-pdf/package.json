@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node src/build.ts",
     "html": "node src/book.ts",
     "figures": "uv run --locked --script src/figures.py",
     "typecheck": "tsc --noEmit"
