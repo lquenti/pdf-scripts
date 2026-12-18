@@ -7,7 +7,7 @@ export const packageDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
 );
-export const defaultGuide = path.resolve(packageDir, "../apikeys.guide");
+export const defaultGuide = path.resolve(packageDir, "apikeys.guide");
 
 /**
  * Parse the shared `--guide <path>` option. `command` is the npm script that

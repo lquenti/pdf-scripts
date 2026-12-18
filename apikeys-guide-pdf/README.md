@@ -12,12 +12,12 @@ at build time; only the converter lives here.
 ## First-time setup
 
 ```sh
-git submodule update --init
+git submodule update --init apikeys.guide
 npm ci
 ```
 
-The submodule is the default source, expected next to this folder. If you copy
-this folder elsewhere, skip that step and use `--guide` (see below).
+The submodule `apikeys.guide/` in this folder is the default source. Never edit it. In a
+copy of this folder without it, use `--guide` (see below).
 
 ## Build
 
