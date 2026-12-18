@@ -490,7 +490,10 @@ function inlineMathHandler(context: RenderContext): Handler {
         "Formula contains a closing script tag",
       );
     }
-    return raw(`<script type="math/tex">${formula.value}</script>`);
+    // The site runs inline formulas, unlike display ones, through Markdown first,
+    // so the source escapes TeX's own backslashes: "\\%" there means "\%".
+    const tex = formula.value.replace(/\\([!-/:-@[-`{-~])/g, "$1");
+    return raw(`<script type="math/tex">${tex}</script>`);
   };
 }
 
