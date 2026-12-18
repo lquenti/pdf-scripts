@@ -1,3 +1,6 @@
 [submodule "apikeys.guide"]
 	path = apikeys.guide
 	url = https://github.com/zuplo/apikeys.guide
+[submodule "algorithmica"]
+	path = algorithmica
+	url = https://github.com/algorithmica-org/algorithmica.git
