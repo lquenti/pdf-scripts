@@ -1,0 +1,3 @@
+[submodule "apikeys.guide"]
+	path = apikeys.guide
+	url = https://github.com/zuplo/apikeys.guide
