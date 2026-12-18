@@ -112,37 +112,45 @@ function Table(tbl)
   return tbl
 end
 
--- External links get a footnote with the URL, once per chapter.
+-- External links get a footnote with the URL, once per section. Inside footnotes
+-- and captions, where a footnote is impossible, the URL follows the text.
 local seen = {}
-local function link(el)
-  if el.target:sub(1, 1) == '#' then
-    return tex('\\xref{' .. el.target:sub(2) .. '}{' .. to_latex(el.content) .. '}')
-  end
-  local text = pandoc.utils.stringify(el.content)
-  local bare = el.target:gsub('^https?://', ''):gsub('/$', '')
-  if text:gsub('^https?://', ''):gsub('/$', '') == bare then
-    return tex('\\url{' .. el.target:gsub('([%%#])', '\\%1') .. '}')
-  end
-  if seen[el.target] then return el end
-  seen[el.target] = true
-  return { el, pandoc.Note({ pandoc.Plain({ tex('\\url{' .. el.target:gsub('([%%#])', '\\%1') .. '}') }) }) }
+local LONGEST_URL = 160 -- longer ones print shortened, but still link to the full address
+
+local function url(target)
+  local function quoted(s) return (s:gsub('([%%#])', '\\%1')) end
+  if #target <= LONGEST_URL then return tex('\\url{' .. quoted(target) .. '}') end
+  return tex('\\href{' .. quoted(target) .. '}{\\nolinkurl{' .. quoted(target:sub(1, LONGEST_URL)) .. '}\\ldots}')
 end
 
--- "sk_live" with its label in an underbrace, and the explanations below.
-local function anatomy(div)
-  local key, items = {}, {}
-  for _, seg in ipairs(div.content) do
-    -- Pandoc strips "data-" unless the rest is itself an HTML attribute name.
-    local function attr(name) return seg.attributes['data-' .. name] or seg.attributes[name] end
-    local label, text = attr('label'), attr('text')
-    local short = label:gsub('%s*%(.*', '')
-    table.insert(key, '\\underbrace{\\text{\\texttt{' .. escape(text) .. '}}}_{\\text{' .. escape(short) .. '}}')
-    table.insert(items, { { pandoc.Str(label) }, { seg.content } })
+local function link_with(after)
+  return function(el)
+    if el.target:sub(1, 1) == '#' then
+      return tex('\\xref{' .. el.target:sub(2) .. '}{' .. to_latex(el.content) .. '}')
+    end
+    local function bare(s) return (s:gsub('^https?://', ''):gsub('/$', '')) end
+    if bare(pandoc.utils.stringify(el.content)) == bare(el.target) then return url(el.target) end
+    return after(el)
   end
-  return {
-    raw('\\begin{center}\\Large$' .. table.concat(key, '\\,\\text{\\texttt{\\_}}\\,') .. '$\\end{center}'),
-    pandoc.DefinitionList(items),
-  }
+end
+
+local link = link_with(function(el)
+  if seen[el.target] then return el end
+  seen[el.target] = true
+  return { el, pandoc.Note({ pandoc.Plain({ url(el.target) }) }) }
+end)
+local link_inline = link_with(function(el)
+  return { el, pandoc.Str(' ('), url(el.target), pandoc.Str(')') }
+end)
+local link_plain = link_with(function(el) return el end)
+
+local function footnote(el)
+  if el.classes[1] == 'footnote' then
+    return pandoc.Note({ pandoc.Plain(el.content) }):walk({ Link = link_inline })
+  elseif el.classes[1] == 'underline' then
+    return tex('\\underline{' .. to_latex(el.content) .. '}')
+  end
+  error('print.lua: unknown span class: ' .. tostring(el.classes[1]))
 end
 
 -- Curly quotes for prose. Pandoc's "smart" option would also change inline code.
@@ -167,47 +175,40 @@ function Inlines(inlines)
   return inlines
 end
 
+local function load_figure(src)
+  return (src:match('%.pdf$') and '\\loadvectorfigure{' or '\\loadfigure{') .. src .. '}'
+end
+
 local blocks = {}
 
 function blocks.Div(div)
   local class = div.classes[1]
-  local function inline() return to_latex(pandoc.utils.blocks_to_inlines(div.content)) end
-  if class == 'tldr' or class == 'checklist' then return wrap(class, div.content)
-  elseif class == 'part-description' then return {}
-  elseif class == 'chapter-description' or class == 'lede' then return wrap('chapterdescription', div.content)
-  elseif class == 'faq-question' then return raw('\\faqquestion{' .. inline() .. '}')
-  elseif class == 'howto-title' then return raw('\\howtotitle{' .. inline() .. '}')
-  elseif class == 'key-anatomy' then return anatomy(div)
-  elseif class == 'video' then
-    local out = div.content
-    out[1].content:insert(1, tex('\\textbf{Video:} '))
-    out:insert(1, raw('\\par\\medskip\\noindentnext'))
-    out:insert(raw('\\medskip'))
-    return out
-  elseif class == 'faq' or class == 'faq-answer' or class == 'howto'
-      or class == 'howto-description' or class == 'table' or class == 'seg' then
-    return nil
+  if class == 'table' then return nil end
+  if class == 'rawpre' then
+    local lines = {}
+    for _, b in ipairs(div.content) do table.insert(lines, to_latex(b.content)) end
+    return raw('\\begin{rawpre}\n' .. table.concat(lines, '\\par\n') .. '\n\\end{rawpre}')
+  elseif class == 'figure' then
+    local src, caption = nil, ''
+    div:walk({ Image = function(img) src = img.src end })
+    for _, b in ipairs(div.content) do
+      if b.t == 'Div' and b.classes[1] == 'caption' then
+        caption = to_latex(pandoc.utils.blocks_to_inlines(b.content))
+      end
+    end
+    return raw(load_figure(src) .. '\\bookfigure{' .. caption .. '}')
+  elseif class == 'caption' then return nil
   end
   error('print.lua: unknown block class: ' .. tostring(class))
 end
 
 function blocks.CodeBlock(el)
   local lang = el.classes[1]
-  if not lang or lang == 'text' then
+  if lang == 'center' then
+    return raw('\\begin{center}\n\\begin{centercode}\n' .. el.text .. '\n\\end{centercode}\n\\end{center}')
+  elseif not lang or lang == 'text' then
     return raw('\\begin{Shaded}\n\\begin{plaincode}\n' .. el.text .. '\n\\end{plaincode}\n\\end{Shaded}')
   end
-end
-
--- The summary opens the chapter, even if the source has a sentence before it.
-local function summary_first(source)
-  local out, slot = pandoc.Blocks({}), nil
-  for _, b in ipairs(source) do
-    local class = b.t == 'Div' and b.classes[1]
-    if class == 'tldr' and slot then out:insert(slot, b) else out:insert(b) end
-    if class == 'chapter-description' then slot = #out + 1
-    elseif b.t == 'Header' or class == 'tldr' then slot = nil end
-  end
-  return out
 end
 
 -- Room for a code block or table in text lines. Short ones are not split, long
@@ -220,6 +221,8 @@ local function block_height(b)
   elseif b.t == 'Div' and b.classes[1] == 'table' then
     local lines = math.ceil(tonumber(b.content[1].attributes.lines) * 1.2) + 2
     return lines <= 30 and lines or 8
+  elseif b.t == 'Div' and b.classes[1] == 'figure' then
+    return 3 -- the caption; the image is measured by LaTeX
   end
 end
 
@@ -235,9 +238,9 @@ local function space_needed(all, i)
   end
   -- Only the first block of a group reserves space.
   local before = all[i - 1]
-  if before and before.t == 'Header' and before.level > 2 then return nil end
+  if before and before.t == 'Header' and before.level > 1 then return nil end
   local k, height = i, 0
-  while all[k] and all[k].t == 'Header' and all[k].level > 2 do
+  while all[k] and all[k].t == 'Header' and all[k].level > 1 do
     height, k = height + 3, k + 1
   end
   if not (all[k] and block_height(all[k])) and leads(all[k]) then
@@ -245,31 +248,41 @@ local function space_needed(all, i)
   end
   if k == i and leads(before) then return nil end
   local last = all[k] and block_height(all[k])
-  return last and height + last
+  if not last then return nil end
+  local figure
+  if all[k].t == 'Div' then all[k]:walk({ Image = function(img) figure = img.src end }) end
+  return height + last, figure
+end
+
+-- A paragraph that goes on with the sentence before a formula or code block.
+local function continues(before, b)
+  if not before or b.t ~= 'Para' or b.content[1].t ~= 'Str' then return false end
+  local last = before.content and before.content[#before.content]
+  local interrupted = before.t == 'CodeBlock'
+    or before.t == 'Para' and last.t == 'Math' and last.mathtype == 'DisplayMath'
+  return interrupted and b.content[1].text:match('^%l') ~= nil
 end
 
 function Pandoc(doc)
-  doc.blocks = summary_first(doc.blocks)
-  -- The part page is typeset by \part, so its description must be set before it.
   local out = pandoc.Blocks({})
   for i, b in ipairs(doc.blocks) do
-    if b.t == 'Header' and b.level == 1 then
-      local d = doc.blocks[i + 1]
-      local has = d and d.t == 'Div' and d.classes[1] == 'part-description'
-      local text = has and to_latex(pandoc.utils.blocks_to_inlines(d.content)) or ''
-      out:insert(raw('\\renewcommand{\\partdescription}{' .. text .. '}'))
+    if b.t == 'Header' and b.level <= 2 then seen = {} end
+    local need, figure = space_needed(doc.blocks, i)
+    if need then
+      local image = ''
+      if figure then
+        out:insert(raw(load_figure(figure)))
+        image = '+\\ht\\figurebox'
+      end
+      out:insert(raw('\\Needspace{\\dimexpr' .. need .. '\\baselineskip' .. image .. '\\relax}'))
     end
-    if b.t == 'Header' then
-      if b.level == 2 then seen = {} end
-    end
-    local need = space_needed(doc.blocks, i)
-    if need then out:insert(raw('\\needspace{' .. need .. '\\baselineskip}')) end
-    local previous = doc.blocks[i - 1]
-    local references = b.t == 'BulletList' and previous and previous.t == 'Header'
-      and pandoc.utils.stringify(previous.content) == 'References'
-    if references then out:insert(raw('{\\small')) end
-    out:insert(b:walk({ Link = link }))
-    if references then out:insert(raw('\\par}')) end
+    if continues(doc.blocks[i - 1], b) then out:insert(raw('\\noindent')) end
+    local handler = link
+    if b.t == 'Header' then handler = link_plain
+    elseif b.t == 'Div' and b.classes[1] == 'figure' then handler = link_inline end
+    -- Footnotes first: their links must not get footnotes of their own.
+    out:insert(b:walk({ Span = footnote }):walk({ traverse = 'topdown', Link = handler,
+      Note = function(note) return note, false end }))
   end
   doc.blocks = out:walk(blocks)
   return doc
