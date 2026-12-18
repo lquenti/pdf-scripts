@@ -42,5 +42,6 @@ How the PDF looks matters as much as whether it builds. After any change to layo
 ## Git
 
 - Make small commits, one logical change each.
+- Start commits that belong to one book with its name in brackets, e.g. `[apikeys-guide] Fix table widths`. The name is the converter folder without `-pdf`. Repo-wide changes get no prefix.
 - Write a subject line only: no description, no `Co-Authored-By`.
 - Never push.
