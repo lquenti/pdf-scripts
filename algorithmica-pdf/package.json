@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "html": "node src/book.ts",
+    "figures": "uv run --locked --script src/figures.py",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
