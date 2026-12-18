@@ -12,7 +12,7 @@ export const packageDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
 );
-export const defaultSource = path.resolve(packageDir, "../algorithmica");
+export const defaultSource = path.resolve(packageDir, "algorithmica");
 
 /** Counts from a written book, for the caller's progress message. */
 export interface Book {

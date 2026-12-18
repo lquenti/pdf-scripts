@@ -14,12 +14,12 @@ page are left out.
 ## First-time setup
 
 ```sh
-git submodule update --init
+git submodule update --init algorithmica
 npm ci
 ```
 
-The submodule is the default source, expected next to this folder. If you copy
-this folder elsewhere, skip that step and use `--source` (see below).
+The submodule `algorithmica/` in this folder is the default source. Never edit it. In a
+copy of this folder without it, use `--source` (see below).
 
 ## Build
 

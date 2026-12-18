@@ -2,5 +2,5 @@
 	path = apikeys-guide-pdf/apikeys.guide
 	url = https://github.com/zuplo/apikeys.guide
 [submodule "algorithmica"]
-	path = algorithmica
+	path = algorithmica-pdf/algorithmica
 	url = https://github.com/algorithmica-org/algorithmica.git
