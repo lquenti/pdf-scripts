@@ -17,7 +17,16 @@ Some sources have no license, so this repo contains only our own tooling.
 - `<source>/`: the source as a git submodule. Read-only, never edit it.
 - `<source>-pdf/`: the self-contained converter for that source, with its own dependencies, README and `dist/`.
 
-Work inside one converter folder at a time. Don't add shared code or root-level tooling until at least two converters need the same thing.
+Work inside one converter folder at a time.
+
+## No shared code
+
+Every converter must keep working when its folder is copied out of this repo.
+
+- Never share code, templates, configuration or dependencies between converters, and add no root-level tooling or workspaces.
+- If two converters need the same thing, copy it. Duplication is intended here, so don't refactor it away.
+- Never reference files outside the converter folder. The only exception is the default path to its source, which an option must be able to override.
+- Each converter has its own `.gitignore` that covers all its output.
 
 ## Converters
 
