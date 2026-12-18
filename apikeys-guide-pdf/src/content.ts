@@ -13,7 +13,7 @@ import rehypeStringify from "rehype-stringify";
 import { defaultHandlers } from "mdast-util-to-hast";
 import type { Handlers, Handler } from "mdast-util-to-hast";
 import { toString } from "mdast-util-to-string";
-import type { Code, Heading, Link, Root, Table } from "mdast";
+import type { Code, Heading, Link, List, Root, Table } from "mdast";
 import type { Element, Root as HastRoot, RootContent } from "hast";
 import { parse as parseYaml } from "yaml";
 import {
@@ -259,6 +259,7 @@ function createProcessor(context: RenderContext) {
     heading: headingHandler(context),
     code: codeHandler(),
     table: tableHandler(),
+    list: listHandler(context),
     link: linkHandler(context),
   };
 
@@ -287,6 +288,24 @@ function codeHandler(): Handler {
     return element("pre", properties, [
       element("code", {}, [text(code.value)]),
     ]);
+  };
+}
+
+// Pandoc loses the list structure when items contain checkboxes, so task lists
+// become plain lists in a marked block.
+function listHandler(context: RenderContext): Handler {
+  return (state, node) => {
+    const list = node as List;
+    if (!list.children.some((item) => typeof item.checked === "boolean")) {
+      return defaultHandlers.list(state, list);
+    }
+    for (const item of list.children) {
+      if (item.checked) {
+        fail(context.file, lineOf(item), "Ticked checklist items are not supported");
+      }
+      item.checked = null;
+    }
+    return element("div", { className: ["checklist"] }, [defaultHandlers.list(state, list)]);
   };
 }
 
