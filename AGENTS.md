@@ -23,7 +23,7 @@ Work inside one converter folder at a time.
 
 Every converter must keep working when its folder is copied out of this repo.
 
-- Never share code, templates, configuration or dependencies between converters, and add no root-level tooling or workspaces.
+- Never share code, templates, configuration or dependencies between converters, and add no root-level tooling or workspaces. The only exception is `build-all.sh`, which just runs `npm run build` in every `*-pdf` folder, so each converter must provide that script.
 - If two converters need the same thing, copy it. Duplication is intended here, so don't refactor it away.
 - Never reference files outside the converter folder. The default source is the submodule inside it, and an option must be able to override that path.
 - Each converter has its own `.gitignore` that covers all its output.
