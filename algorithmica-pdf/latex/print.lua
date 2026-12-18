@@ -276,7 +276,7 @@ function Pandoc(doc)
       end
       out:insert(raw('\\Needspace{\\dimexpr' .. need .. '\\baselineskip' .. image .. '\\relax}'))
     end
-    if continues(doc.blocks[i - 1], b) then out:insert(raw('\\noindent')) end
+    if continues(doc.blocks[i - 1], b) then b.content:insert(1, tex('\\noindent ')) end
     local handler = link
     if b.t == 'Header' then handler = link_plain
     elseif b.t == 'Div' and b.classes[1] == 'figure' then handler = link_inline end
