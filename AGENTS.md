@@ -1,0 +1,46 @@
+# pdf-scripts
+
+Scripts that turn online sources into well-formatted, printable PDFs.
+
+## Never store third-party content
+
+Some sources have no license, so this repo contains only our own tooling.
+
+- Never commit generated output (PDF, HTML, page images) or anything copied from a source: text, images, code samples.
+- Read all content from the source at build time, including small things like titles and captions.
+- Use invented text in tests, examples and docs.
+- Never upload or publish output. It stays in the gitignored `dist/` folder.
+- Check every diff for copied content before committing.
+
+## Layout
+
+- `<source>/`: the source as a git submodule. Read-only, never edit it.
+- `<source>-pdf/`: the self-contained converter for that source, with its own dependencies, README and `dist/`.
+
+Work inside one converter folder at a time. Don't add shared code or root-level tooling until at least two converters need the same thing.
+
+## Converters
+
+- By default, generate one HTML book and convert it with Pandoc and LuaLaTeX. If a source needs something else, say why in the converter's README.
+- Use a real parser for the source format, not regular expressions.
+- Fail with file and line on anything unknown. Never drop content silently.
+- Accept a path to the source, so it also works without a submodule.
+- Pin dependencies and commit the lockfile.
+
+## Print quality
+
+The result should look like a plain, classic LaTeX book: black on white, fairly narrow margins, monospace code, no branding and no imitation of the source website.
+
+How the PDF looks matters as much as whether it builds. After any change to layout or styling, render the PDF and look at the pages. Check for:
+
+- headings stranded at the bottom of a page
+- code or tables running off the page
+- badly split tables, code blocks and callouts
+- missing page numbers in the contents and cross-references
+- poor legibility in greyscale
+
+## Git
+
+- Make small commits, one logical change each.
+- Write a subject line only: no description, no `Co-Authored-By`.
+- Never push.
