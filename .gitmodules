@@ -4,3 +4,6 @@
 [submodule "algorithmica"]
 	path = algorithmica-pdf/algorithmica
 	url = https://github.com/algorithmica-org/algorithmica.git
+[submodule "craftinginterpreters"]
+	path = craftinginterpreters-pdf/craftinginterpreters
+	url = https://github.com/munificent/craftinginterpreters.git
