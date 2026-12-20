@@ -7,3 +7,7 @@
 [submodule "craftinginterpreters"]
 	path = craftinginterpreters-pdf/craftinginterpreters
 	url = https://github.com/munificent/craftinginterpreters.git
+[submodule "aosa-v1"]
+	path = aosa-v1-pdf/aosabook
+	url = https://github.com/aosabook/aosabook.git
+	shallow = true
