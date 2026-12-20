@@ -19,3 +19,7 @@
 	path = posa-pdf/aosabook
 	url = https://github.com/aosabook/aosabook.git
 	shallow = true
+[submodule "500-lines"]
+	path = 500-lines-pdf/aosabook
+	url = https://github.com/aosabook/aosabook.git
+	shallow = true
