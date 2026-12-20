@@ -1,0 +1,138 @@
+\documentclass[11pt,a4paper,twoside,openany]{book}
+
+\usepackage[inner=24mm,outer=19mm,top=23mm,bottom=23mm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\directlua{luaotfload.add_fallback("monofallback", {"DejaVu Sans Mono:mode=node;"})}
+\directlua{luaotfload.add_fallback("textfallback", {"DejaVu Sans:mode=node;", "Noto Color Emoji:mode=harf;"})}
+\setmainfont{Latin Modern Roman}[RawFeature={fallback=textfallback},SmallCapsFont={Latin Modern Roman Caps}]
+\setmonofont{Latin Modern Mono}[RawFeature={fallback=monofallback},BoldFont={lmmonolt10-bold.otf},BoldItalicFont={lmmonolt10-boldoblique.otf}]
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{booktabs,longtable,array,calc}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{graphicx}
+\usepackage{amssymb}
+\usepackage[titles]{tocloft}
+\usepackage{fancyhdr}
+\usepackage{emptypage}
+\usepackage{xurl}
+\usepackage[hidelinks,bookmarksdepth=2]{hyperref}
+\usepackage{bookmark}
+\usepackage{footnotehyper}
+\makesavenoteenv{longtable}
+
+\hypersetup{pdftitle={$title$}}
+\urlstyle{tt}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+\setlength{\cftbeforechapskip}{7pt}
+\setlength{\cftchapnumwidth}{1.9em}
+\setlength{\cftsecindent}{1.9em}
+\makeatletter\let\tocchapter\l@chapter
+\renewcommand{\l@chapter}{\Needspace{4\baselineskip}\tocchapter}\makeatother
+\setlength{\cftsecnumwidth}{3em}
+\renewcommand{\arraystretch}{1.15}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% Running headers: chapter on the left page, section on the right page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\fancyhead[RE]{\itshape\nouppercase{\leftmark}}
+\fancyhead[LO]{\itshape\nouppercase{\rightmark}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{\thechapter.\ #1}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
+
+% Headings of the three parts: the introduction follows on the same page
+\newcommand{\partheading}[2]{%
+  \thispagestyle{plain}\markboth{#2}{#2}%
+  {\centering\vspace*{0.12\textheight}#1{\Huge\bfseries #2\par}\vspace{3em}}}
+\newcommand{\bookpart}[1]{%
+  \cleardoublepage\refstepcounter{part}%
+  \addcontentsline{toc}{part}{\partname\ \thepart\hspace{1em}#1}%
+  \partheading{{\huge\bfseries\partname\ \thepart\par}\vspace{1.2em}}{#1}}
+\newcommand{\unnumberedpart}[1]{%
+  \cleardoublepage\phantomsection\addcontentsline{toc}{part}{#1}\partheading{}{#1}}
+
+\newcommand{\unnumberedchapter}[1]{%
+  \chapter*{#1}\phantomsection\addcontentsline{toc}{chapter}{#1}\markboth{#1}{#1}}
+
+% Appendices are called "Appendix I" already, but their sections count from A1.1
+\newcommand{\startappendices}{%
+  \setcounter{chapter}{0}%
+  \renewcommand{\thechapter}{A\arabic{chapter}}\renewcommand{\theHchapter}{A\arabic{chapter}}}
+\newcommand{\appendixchapter}[1]{%
+  \clearpage\refstepcounter{chapter}\chapter*{#1}%
+  \addcontentsline{toc}{chapter}{#1}\markboth{#1}{#1}}
+
+\newcommand{\challenges}[1]{\section*{#1}\phantomsection\markright{#1}}
+\newcommand{\designnote}[1]{%
+  \section*{#1}\phantomsection\addcontentsline{toc}{section}{#1}\markright{#1}}
+
+% Less white space above chapter titles
+\makeatletter
+\patchcmd{\@makechapterhead}{\vspace*{50\p@}}{\vspace*{10\p@}}{}{\GenericError{}{chapter patch failed}{}{}}
+\patchcmd{\@makechapterhead}{\vskip 40\p@}{\vskip 24\p@}{}{\GenericError{}{chapter patch failed}{}{}}
+\@beginparpenalty=10000 % keep "as follows:" together with the list or code after it
+\patchcmd{\@makeschapterhead}{\vspace*{50\p@}}{\vspace*{10\p@}}{}{\GenericError{}{contents patch failed}{}{}}
+\patchcmd{\@makeschapterhead}{\vskip 40\p@}{\vskip 16\p@}{}{\GenericError{}{contents patch failed}{}{}}
+\makeatother
+
+% Code: every line is a paragraph of its own, so that footnote marks work inside
+% code and the filter decides where a block may break. The rules follow the
+% indentation of lists.
+\definecolor{context}{gray}{0.45}
+\makeatletter
+\newcommand{\coderule}{\moveright\@totalleftmargin\vbox{\hrule width\linewidth height 0.4pt}}
+\makeatother
+\newenvironment{codeblock}
+  {\par\addvspace{11pt}\begingroup\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}%
+   \small\raggedright\frenchspacing\microtypesetup{protrusion=false}}
+  {\par\endgroup\addvspace{9pt}}
+\newcommand{\codelabel}[1]{\noindent{\footnotesize #1\strut}\par\nobreak\vskip 1pt}
+\newcommand{\codetop}{\nointerlineskip\coderule\nobreak\vskip 4pt\nointerlineskip}
+\newcommand{\codebottom}{\nobreak\vskip 4pt\nointerlineskip\coderule}
+\newcommand{\codeline}[1]{\noindent\strut{\ttfamily #1}\par}
+\newcommand{\contextline}[1]{\codeline{\textcolor{context}{#1}}}
+\newcommand{\insertedcomma}[1]{\textcolor{black}{\textbf{#1}}}
+
+% Asides are footnotes and may contain code, lists and drawings
+\setlength{\footnotesep}{9pt}
+\setlength{\skip\footins}{14pt plus 4pt minus 2pt}
+\renewcommand{\footnoterule}{\kern-3pt\hrule width 0.3\columnwidth height 0.4pt\kern 2.6pt}
+
+% Links in print: page numbers for internal links
+\newcommand{\xref}[2]{\hyperref[#1]{#2}{\normalfont\ (p.~\pageref{#1})}}
+
+% Drawings keep one common scale, so the handwriting in them has the same size
+\newcommand{\drawing}[2]{%
+  \par\addvspace{9pt}{\centering\noindent\includegraphics[width=#1\linewidth,height=0.8\textheight,keepaspectratio]{#2}\par}\addvspace{9pt}}
+\newcommand{\symbolimage}[1]{\raisebox{-0.15ex}{\includegraphics[height=1.6ex]{#1}}}
+
+\begin{document}
+\frontmatter
+\begin{titlepage}
+\centering
+\vspace*{0.25\textheight}
+{\Huge\bfseries $title$\par}
+\vspace{1.5em}
+$if(source-author)${\Large $source-author$\par}$endif$
+\vfill
+\end{titlepage}
+\thispagestyle{empty}
+\vspace*{\fill}
+{\small\setlength{\parindent}{0pt}\setlength{\parskip}{0.6em}
+$if(source-url)$Source: \url{$source-url$}$if(source-revision)$, revision \texttt{$source-revision$}$endif$\par$endif$
+$if(copyright)$$copyright$\par$endif$
+$if(usage-note)$$usage-note$\par$endif$
+This PDF was generated automatically from the source. The layout was changed for print. Very long web addresses are shortened in the footnotes.\par}
+\clearpage
+$body$
+\end{document}
