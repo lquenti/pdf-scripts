@@ -11,3 +11,7 @@
 	path = aosa-v1-pdf/aosabook
 	url = https://github.com/aosabook/aosabook.git
 	shallow = true
+[submodule "aosa-v2"]
+	path = aosa-v2-pdf/aosabook
+	url = https://github.com/aosabook/aosabook.git
+	shallow = true
