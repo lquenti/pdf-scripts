@@ -1,0 +1,126 @@
+\documentclass[11pt,a4paper,twoside,openany]{book}
+
+\usepackage[inner=24mm,outer=19mm,top=23mm,bottom=23mm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\directlua{luaotfload.add_fallback("monofallback", {"DejaVu Sans Mono:mode=node;", "DejaVu Sans:mode=node;"})}
+\directlua{luaotfload.add_fallback("textfallback", {"DejaVu Sans:mode=node;", "Noto Color Emoji:mode=harf;"})}
+\setmainfont{Latin Modern Roman}[RawFeature={fallback=textfallback},SmallCapsFont={Latin Modern Roman Caps}]
+\setmonofont{Latin Modern Mono}[RawFeature={fallback=monofallback},BoldFont={lmmonolt10-bold.otf},BoldItalicFont={lmmonolt10-boldoblique.otf}]
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{booktabs,longtable,array,calc}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{graphicx}
+\usepackage{amssymb}
+\usepackage[titles]{tocloft}
+\usepackage{fancyhdr}
+\usepackage{emptypage}
+\usepackage{amsmath}
+\usepackage{xurl}
+\usepackage[hidelinks,bookmarksdepth=2]{hyperref}
+\usepackage{bookmark}
+\usepackage{footnotehyper}
+\makesavenoteenv{longtable}
+
+\hypersetup{pdftitle={$title$}}
+\urlstyle{tt}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\setcounter{secnumdepth}{1}
+\setcounter{tocdepth}{1}
+\setlength{\cftbeforechapskip}{7pt}
+\setlength{\cftchapnumwidth}{1.9em}
+\setlength{\cftsecindent}{1.9em}
+\makeatletter\let\tocchapter\l@chapter
+\renewcommand{\l@chapter}{\Needspace{4\baselineskip}\tocchapter}\makeatother
+\setlength{\cftsecnumwidth}{3em}
+\renewcommand{\arraystretch}{1.15}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% Running headers: chapter on the left page, section on the right page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\newsavebox{\markbox}
+\newcommand{\fittedmark}[1]{% long titles get smaller, to stay clear of the page number
+  \sbox{\markbox}{\itshape\nouppercase{#1}}%
+  \ifdim\wd\markbox>0.92\textwidth\resizebox{0.92\textwidth}{!}{\usebox{\markbox}}\else\usebox{\markbox}\fi}
+\fancyhead[RE]{\fittedmark{\leftmark}}
+\fancyhead[LO]{\fittedmark{\rightmark}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{\thechapter.\ #1}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
+
+\newcommand{\unnumberedchapter}[1]{%
+  \chapter*{#1}\phantomsection\addcontentsline{toc}{chapter}{#1}\markboth{#1}{#1}}
+\newcommand{\chapterauthor}[1]{{\noindent\large\itshape #1\par}\vspace{14pt}}
+
+% Less white space above chapter titles
+\makeatletter
+\patchcmd{\@makechapterhead}{\vspace*{50\p@}}{\vspace*{10\p@}}{}{\GenericError{}{chapter patch failed}{}{}}
+\patchcmd{\@makechapterhead}{\vskip 40\p@}{\vskip 24\p@}{}{\GenericError{}{chapter patch failed}{}{}}
+\@beginparpenalty=10000 % keep "as follows:" together with the list or code after it
+\patchcmd{\@makeschapterhead}{\vspace*{50\p@}}{\vspace*{10\p@}}{}{\GenericError{}{contents patch failed}{}{}}
+\patchcmd{\@makeschapterhead}{\vskip 40\p@}{\vskip 16\p@}{}{\GenericError{}{contents patch failed}{}{}}
+\makeatother
+
+% Code: every line is a paragraph of its own, so that the filter decides where a
+% block may break. The rules follow the indentation of lists.
+\makeatletter
+\newcommand{\coderule}{\moveright\@totalleftmargin\vbox{\hrule width\linewidth height 0.4pt}}
+\makeatother
+\newenvironment{codeblock}
+  {\par\addvspace{11pt}\begingroup\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}%
+   \raggedright\frenchspacing\microtypesetup{protrusion=false}}
+  {\par\endgroup\addvspace{9pt}}
+\newcommand{\codetop}{\nointerlineskip\coderule\nobreak\vskip 4pt\nointerlineskip}
+\newcommand{\codebottom}{\nobreak\vskip 4pt\nointerlineskip\coderule}
+\newcommand{\codeline}[1]{\noindent\strut{\ttfamily #1}\par}
+
+\setlength{\footnotesep}{9pt}
+\setlength{\skip\footins}{14pt plus 4pt minus 2pt}
+\renewcommand{\footnoterule}{\kern-3pt\hrule width 0.3\columnwidth height 0.4pt\kern 2.6pt}
+
+% Links in print: page numbers for internal links
+\newcommand{\xref}[2]{\hyperref[#1]{#2}{\normalfont\ (p.~\pageref{#1})}}
+
+\newcommand{\straight}[1]{{\addfontfeatures{Ligatures=TeXOff}\char#1}}
+
+% Figures stay where the text mentions them, with their caption
+\newcommand{\figureimage}[2]{\includegraphics[width=\minof{#1}{\linewidth},height=0.55\textheight,keepaspectratio]{#2}}
+\newenvironment{bookfigure}{\par\addvspace{11pt}}{\par\addvspace{13pt}}
+\newcommand{\figureimages}[1]{{\centering\noindent #1\par}}
+\newcommand{\figurecaption}[1]{%
+  {\setlength{\leftskip}{0.06\linewidth plus 1fil}\setlength{\rightskip}{0.06\linewidth plus -1fil}%
+   \setlength{\parfillskip}{0pt plus 2fil}% centres the last line
+   \interlinepenalty=10000\small\itshape\noindent #1\par}}
+
+% Formulas of their own get smaller if they are too wide
+\newsavebox{\formulabox}
+\newcommand{\displayformula}[1]{\[\sbox{\formulabox}{$$\displaystyle #1$$}%
+  \ifdim\wd\formulabox>\linewidth\resizebox{\linewidth}{!}{\usebox{\formulabox}}\else\usebox{\formulabox}\fi\]}
+
+\begin{document}
+\frontmatter
+\begin{titlepage}
+\centering
+\vspace*{0.25\textheight}
+{\Huge\bfseries $title$\par}
+\vspace{1.5em}
+$if(source-author)${\Large $source-author$\par}$endif$
+\vfill
+\end{titlepage}
+\thispagestyle{empty}
+\vspace*{\fill}
+{\small\setlength{\parindent}{0pt}\setlength{\parskip}{0.6em}
+$if(source-url)$Source: \url{$source-url$}$if(source-revision)$, revision \texttt{$source-revision$}$endif$\par$endif$
+$if(copyright)$$copyright$\par$endif$
+$if(usage-note)$$usage-note$\par$endif$
+This PDF was generated automatically from the source. The layout was changed for print. Very long web addresses are shortened in the footnotes.\par}
+\clearpage
+$body$
+\end{document}
