@@ -1,0 +1,56 @@
+import type { Element, ElementContent, Text } from "hast";
+
+// Elements that start a new run of text.
+const blocks = new Set(
+  "p li ul ol blockquote div aside table thead tbody tr td th h1 h2 h3".split(" "),
+);
+
+/** Print-style quotes, dashes and ellipses in all text below a node. */
+export function smarten(root: { children: ElementContent[] }): void {
+  let before = " ";
+
+  function visit(node: ElementContent): void {
+    if (node.type === "text") return smartenText(node);
+    if (node.type !== "element") return;
+    if (["code", "pre", "img"].includes(node.tagName)) {
+      before = "x";
+      return;
+    }
+    if (blocks.has(node.tagName) || node.tagName === "br") before = " ";
+    node.children.forEach(visit);
+    if (blocks.has(node.tagName)) before = " ";
+  }
+
+  function smartenText(node: Text): void {
+    const value = node.value
+      .replaceAll(/\s--\s/g, "—")
+      .replaceAll("...", "…");
+    let out = "";
+    for (let at = 0; at < value.length; at += 1) {
+      const char = value[at];
+      const after = value[at + 1] ?? "";
+      const opens = /[\s([{—–“‘-]/.test(before) && !/\s/.test(after);
+      if (char === '"') out += opens ? "“" : "”";
+      else if (char === "'") {
+        // An apostrophe also starts a shortened year.
+        out += opens && !/\d/.test(after) ? "‘" : "’";
+      } else out += char;
+      before = out[out.length - 1];
+    }
+    node.value = out;
+  }
+
+  root.children.forEach(visit);
+}
+
+/** Plain text in print style, for titles. */
+export function smartText(value: string): string {
+  const node: Element = {
+    type: "element",
+    tagName: "p",
+    properties: {},
+    children: [{ type: "text", value }],
+  };
+  smarten({ children: [node] });
+  return (node.children[0] as Text).value;
+}
