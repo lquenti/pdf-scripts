@@ -1,6 +1,6 @@
-# pdf-scripts
+# My PDF converter list
 
-Turns online books into plain, printable PDFs that look like classic LaTeX books.
+I like to read stuff on my reMarkable, thus this converts ebooks into latex-looking pdfs
 
 | Folder | Book |
 |---|---|
@@ -26,3 +26,5 @@ converter. To build one book, follow the README in its folder.
 
 This repo only contains the converters. The books belong to their authors, so
 please don't commit or publish the PDFs.
+
+## PRIVATE USE ONLY, DO NOT REDISTRIBUTE THE PDFS
